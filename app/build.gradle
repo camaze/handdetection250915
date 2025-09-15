@@ -1,0 +1,100 @@
+plugins {
+    id 'com.android.application'
+    id 'kotlin-android'
+}
+
+android {
+    compileSdk 33
+    buildToolsVersion "33.0.1"
+
+    defaultConfig {
+        applicationId "com.example.handdetection"
+        minSdk 26
+        targetSdk 33
+        versionCode 1
+        versionName "1.0"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    kotlinOptions {
+        jvmTarget = '1.8'
+        freeCompilerArgs += ["-Xextended-compiler-checks"]
+    }
+    buildFeatures {
+        viewBinding true
+        dataBinding true
+    }
+}
+
+// 强制所有CameraX依赖使用指定版本
+configurations.all {
+    resolutionStrategy {
+        force 'androidx.camera:camera-core:1.2.3'
+        force 'androidx.camera:camera-camera2:1.2.3'
+        force 'androidx.camera:camera-lifecycle:1.2.3'
+        force 'androidx.camera:camera-view:1.2.3'
+        force 'androidx.camera:camera-video:1.2.3'
+    }
+}
+
+dependencies {
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
+    implementation 'androidx.core:core-ktx:1.9.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.9.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+
+    // 明确指定CameraX版本
+    implementation 'androidx.camera:camera-core:1.2.3'
+    implementation 'androidx.camera:camera-camera2:1.2.3'
+    implementation 'androidx.camera:camera-lifecycle:1.2.3'
+    implementation 'androidx.camera:camera-view:1.2.3'
+
+    // TensorFlow Lite
+//    implementation 'org.tensorflow:tensorflow-lite:2.15.0'
+//    implementation 'org.tensorflow:tensorflow-lite-gpu:2.15.0'
+//    implementation 'org.tensorflow:tensorflow-lite-gpu-delegate-plugin:0.4.4'
+//    implementation 'org.tensorflow:tensorflow-lite-support:0.4.4'
+//    implementation 'org.tensorflow:tensorflow-lite-gpu-api:2.15.0'
+
+    implementation 'org.tensorflow:tensorflow-lite:2.9.0'
+    implementation 'org.tensorflow:tensorflow-lite-gpu:2.9.0'
+    implementation 'org.tensorflow:tensorflow-lite-support:0.3.0'
+
+    // Glide for image loading
+    implementation 'com.github.bumptech.glide:glide:4.15.1'
+    implementation libs.object1.detection.common
+    implementation libs.object1.detection
+    annotationProcessor 'com.github.bumptech.glide:compiler:4.15.1'
+
+    // Activity依赖
+    implementation 'androidx.activity:activity-ktx:1.7.2'
+
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+
+}
+
+// 强制使用tensorflow-lite的类（解决残留冲突）
+configurations.all {
+    resolutionStrategy {
+        // 优先使用tensorflow-lite的类
+        preferProjectModules()
+
+        // 排除冲突的litert库
+        exclude group: 'com.google.ai.edge', module: 'litert'
+        exclude group: 'com.google.ai.edge', module: 'litert-api'
+    }
+}

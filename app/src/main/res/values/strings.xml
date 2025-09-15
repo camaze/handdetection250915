@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">手部关键点识别</string>
+    <string name="camera_mode">相机实时识别</string>
+    <string name="gallery_mode">相册图片识别</string>
+    <string name="use_gpu">使用GPU加速</string>
+    <string name="back">返回</string>
+    <string name="select_image">选择图片</string>
+    <string name="processing">处理中...</string>
+    <string name="device">设备: </string>
+    <string name="inference_time">耗时: 0 ms</string>
+    <string name="keypoint_count">关键点: 0 个</string>
+</resources>
