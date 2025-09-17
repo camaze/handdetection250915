@@ -3,14 +3,12 @@ package com.example.handdetection.model
 import android.content.Context
 import android.graphics.Bitmap
 import android.util.Log
-import com.google.mlkit.vision.objects.ObjectDetector
-import com.google.mlkit.vision.objects.defaults.ObjectDetectorOptions
+import com.qualcomm.qti.QnnDelegate
 import org.tensorflow.lite.DataType
 import org.tensorflow.lite.Interpreter
 import org.tensorflow.lite.gpu.CompatibilityList
 import org.tensorflow.lite.gpu.GpuDelegate
 import org.tensorflow.lite.support.common.FileUtil
-import org.tensorflow.lite.support.common.ops.NormalizeOp
 import org.tensorflow.lite.support.image.ImageProcessor
 import org.tensorflow.lite.support.image.TensorImage
 import org.tensorflow.lite.support.image.ops.ResizeOp
@@ -55,40 +53,54 @@ class HandDetector(context: Context, useGpu: Boolean = false) {
     val deviceUsed: String
 
     init {
+
+
         // 加载模型
         val modelFile =
 //            FileUtil.loadMappedFile(context, "mediapipe_hand-handlandmarkdetector.tflite")
-        FileUtil.loadMappedFile(context, "hand_landmarks_full_224_int8_pc.tflite")
+            FileUtil.loadMappedFile(context, "hand_landmarks_full_224_int8_pc.tflite")
 
         // 配置解释器选项
-        val options = Interpreter.Options()
+        val tfLiteOptions = Interpreter.Options()
 
 
         // 根据选择配置GPU或CPU
         deviceUsed = if (useGpu) {
-            val compatList = CompatibilityList()
 
-            Log.d(TAG, "GPU兼容性检查结果: ${compatList.isDelegateSupportedOnThisDevice}")
+            val hasHTP_FP16 = QnnDelegate.checkCapability(QnnDelegate.Capability.HTP_RUNTIME_FP16)
+            val hasHTP_QUANT = QnnDelegate.checkCapability(QnnDelegate.Capability.HTP_RUNTIME_QUANTIZED)
+
+            if (hasHTP_FP16 && hasHTP_QUANT ) {
 
 
-            if (compatList.isDelegateSupportedOnThisDevice) {
-                val delegateOptions = compatList.bestOptionsForThisDevice
-                val gpuDelegate = GpuDelegate(delegateOptions)
-                options.addDelegate(gpuDelegate)
-                Log.i(TAG, "使用GPU进行推理")
-                "GPU"
-            } else {
-                Log.w(TAG, "设备不支持GPU加速，将使用CPU")
-                options.setNumThreads(4)
-                "CPU"
+                // Created a default Options
+                val options = QnnDelegate.Options()
+
+                // Set the backend and library path
+                options.setBackendType(QnnDelegate.Options.BackendType.HTP_BACKEND)
+                val path = context.getApplicationInfo().nativeLibraryDir
+                options.setSkelLibraryDir(path)
+//                options.setBackendType(QnnDelegate.Options.BackendType.HTP_BACKEND)
+                options.setHtpPrecision(QnnDelegate.Options.HtpPrecision.HTP_PRECISION_QUANTIZED)
+                val qnnDelegate = QnnDelegate(options)
+
+
+//                tfLiteOptions.setAllowBufferHandleOutput(true)
+//                tfLiteOptions.setUseNNAPI(false)
+//                tfLiteOptions.setNumThreads(4)
+//                tfLiteOptions.setUseXNNPACK(true) // Fall back to XNNPack (fast CPU implementation) if a layer cannot run on NPU.
+                tfLiteOptions.addDelegate(qnnDelegate)
             }
+
+            Log.i(TAG, "使用GPU进行推理")
+            "GPU"
+
         } else {
             Log.i(TAG, "使用CPU进行推理")
-            options.setNumThreads(4)
             "CPU"
         }
 
-        interpreter = Interpreter(modelFile, options)
+        interpreter = Interpreter(modelFile, tfLiteOptions)
 
         // 初始化图像处理器
         // 对于 UINT8 输入，通常不需要 NormalizeOp(0f, 255f)
@@ -157,6 +169,7 @@ class HandDetector(context: Context, useGpu: Boolean = false) {
      * @return 检测结果，包含关键点和处理时间
      */
     fun detect(bitmap: Bitmap): DetectionResult {
+
 //        val startTime = System.currentTimeMillis()
 //
 //        Log.i(

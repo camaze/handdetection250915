@@ -35,6 +35,10 @@ android {
         viewBinding true
         dataBinding true
     }
+    packagingOptions {
+        // Extract native libraries so they"re accessible via the file system directly.
+        jniLibs.useLegacyPackaging = true
+    }
 }
 
 // 强制所有CameraX依赖使用指定版本
@@ -61,6 +65,7 @@ dependencies {
     implementation 'androidx.camera:camera-lifecycle:1.2.3'
     implementation 'androidx.camera:camera-view:1.2.3'
 
+
     // TensorFlow Lite
 //    implementation 'org.tensorflow:tensorflow-lite:2.15.0'
 //    implementation 'org.tensorflow:tensorflow-lite-gpu:2.15.0'
@@ -68,9 +73,17 @@ dependencies {
 //    implementation 'org.tensorflow:tensorflow-lite-support:0.4.4'
 //    implementation 'org.tensorflow:tensorflow-lite-gpu-api:2.15.0'
 
-    implementation 'org.tensorflow:tensorflow-lite:2.9.0'
-    implementation 'org.tensorflow:tensorflow-lite-gpu:2.9.0'
+    implementation 'org.tensorflow:tensorflow-lite:2.16.1'
+    implementation 'org.tensorflow:tensorflow-lite-gpu:2.16.1'
+    implementation 'org.tensorflow:tensorflow-lite-gpu-api:2.16.1'
+    implementation 'org.tensorflow:tensorflow-lite-gpu-delegate-plugin:0.4.4'
     implementation 'org.tensorflow:tensorflow-lite-support:0.3.0'
+
+    implementation(name:'qtld-release', ext:'aar')
+
+
+//    implementation 'com.qualcomm.qti:qnn-runtime:2.34.0'
+//    implementation 'com.qualcomm.qti:qnn-tflite-delegate:2.34.0'
 
     // Glide for image loading
     implementation 'com.github.bumptech.glide:glide:4.15.1'
